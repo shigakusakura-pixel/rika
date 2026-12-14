@@ -1228,10 +1228,12 @@ function switchYoten(id) {
 function renderYotBank() {
   const u = YOTEN.find(x => x.id === currentYotenId);
   const usedMap = {};
-  u.qs.forEach((q, qi) => { if (yotAnswers[currentYotenId+'_'+qi]) usedMap[yotAnswers[currentYotenId+'_'+qi]] = true; });
+  u.qs.forEach((q, qi) => { if (yotAnswers[currentYotenId+'_'+qi]) {
+    const w=yotAnswers[currentYotenId+'_'+qi]; usedMap[w]=(usedMap[w]||0)+1;
+  } });
   const words = shuffle([...u.qs.map(q => q[1]), ...u.dummies]);
   document.getElementById('bankWords').innerHTML = words.map(w => {
-    const used = !!usedMap[w];
+    const used = (usedMap[w]||0)>0; if(used)usedMap[w]--;
     const sel = yotSelectedWord && yotSelectedWord.dataset.word === w && !used;
     let cls = 'word-chip' + (used?' used':'') + (sel?' selected':'');
     return `<span class="${cls}" data-word="${escW(w)}" onclick="selectYotChip(this)">${w}</span>`;
@@ -1285,6 +1287,9 @@ function fillYot(qi) {
 
 function checkYot() {
   const u = YOTEN.find(x => x.id === currentYotenId);
+  if(!u || yotChecked[currentYotenId])return;
+  const remaining = (u.qs.map((q,i)=>yotAnswers[currentYotenId+'_'+i])).filter(v=>v==null || String(v).trim()==='').length;
+  if(remaining){alert('未解答があと'+remaining+'件あります。すべて解答してから採点してください。');return;}
   let correct = 0;
   u.qs.forEach((q, qi) => { if (yotAnswers[currentYotenId+'_'+qi] === q[1]) correct++; });
   yotScores[currentYotenId] = { correct, total: u.qs.length };
@@ -1548,6 +1553,9 @@ let rikaStartTime = Date.now();
 
 function checkAnswers() {
   const u = getUnit();
+  if(!u || checked[u.id])return;
+  const remaining = (u.qs.map((q,i)=>answers[key(u.id,i)])).filter(v=>v==null || String(v).trim()==='').length;
+  if(remaining){alert('未解答があと'+remaining+'件あります。すべて解答してから採点してください。');return;}
   let correct = 0;
   u.qs.forEach((q, qi) => { if (answers[key(u.id, qi)] === q[1]) correct++; });
   scores[u.id] = { correct, total: u.qs.length };
